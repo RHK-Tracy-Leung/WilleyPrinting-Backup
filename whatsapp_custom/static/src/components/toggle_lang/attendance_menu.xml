@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="odoo_logistics.toggle_lang">
+
+    <Dropdown class="'o_debug_manager o-dropdown--narrow'"
+              position="'bottom-end'"
+              autoOpen="false"
+    >
+            <t t-set-slot="toggler">
+                <i class="fa fa-lg fa-language" role="img" aria-label="Change Defaut language"/>
+            </t>
+
+            <t>
+                <DropdownItem>
+                        <!-- <img class="sh_lang_flag" src="/base/static/img/country_flags/cn.png"> -->
+                     <button class="o-mail-ActivityGroup list-group-item list-group-item-action d-flex py-1 px-2 cursor-pointer " t-on-click="() => this.onClickChangeLang('zh_CN')">
+                        <!-- <img class="sh_lang_flag" src="https://crm.r-plus.cc/base/static/img/country_flags/tw.png"> -->
+                        <span >Chinese (Simplified) / 简体中文</span>
+                     </button>
+                </DropdownItem>
+
+                <DropdownItem>
+                    <button class="o-mail-ActivityGroup list-group-item list-group-item-action d-flex py-1 px-2 cursor-pointer " t-on-click="() => this.onClickChangeLang('zh_TW')">
+                    <!-- <img class="sh_lang_flag" src="https://crm.r-plus.cc/base/static/img/country_flags/us.png"> -->
+                        <span >Chinese (Traditional) / 繁體中文</span>
+                    </button>
+                </DropdownItem>
+
+                <DropdownItem>
+                    <button class="o-mail-ActivityGroup list-group-item list-group-item-action d-flex py-1 px-2 cursor-pointer " t-on-click="() => this.onClickChangeLang('en_US')">
+                    <!-- <img class="sh_lang_flag" src="https://crm.r-plus.cc/base/static/img/country_flags/tw.png"> -->
+                        <span>English (US)</span>
+                    </button>
+                </DropdownItem>
+
+                
+            </t>
+
+        </Dropdown>
+
+        
+
+
+<!--    <Dropdown position="'bottom-end'" menuClass="`p-2 pb-3`">-->
+<!--        <t >-->
+<!--            <i class="fa fa-lg fa-language" role="img" aria-label="Open developer tools"/>-->
+<!--        </t>-->
+
+<!--        <t t-set-slot="default">-->
+<!--                <div class="o_att_menu_container d-flex flex-column gap-4">-->
+<!--                    <div class="d-flex flex-column gap-3">-->
+
+<!--                        <div-->
+<!--                                class="att_container d-flex flex-column p-3 bg-100 rounded">-->
+
+<!--                            <button  class="flex-basis-100 mt-3" t-on-click="() => this.onClickChangeLang('zh_CN')">-->
+<!--                                <span >Chinese (Simplified) / 简体中文</span>-->
+<!--                            </button>-->
+<!--                            <button  class="flex-basis-100 mt-3" t-on-click="() => this.onClickChangeLang('en_US')">-->
+<!--                                <span >English (US)</span>-->
+<!--                            </button>-->
+<!--                            <button  class="flex-basis-100 mt-3" t-on-click="() => this.onClickChangeLang('zh_TW')">-->
+<!--                                <span >Chinese (Traditional) / 繁體中文</span>-->
+<!--                            </button>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </t>-->
+<!--        </Dropdown>-->
+</t>
+
+</templates>

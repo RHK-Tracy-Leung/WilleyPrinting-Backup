@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    <data noupdate="0">
+        <record id="crm_checklist_0" model="crm.checklist">
+            <field name="name">Approaching Client</field>
+        </record>
+        <record id="crm_checklist_1" model="crm.checklist">
+            <field name="name">Prepare Demostration</field>
+        </record>
+        <record id="crm_checklist_2" model="crm.checklist">
+            <field name="name">Demo Presentation</field>
+        </record>
+        <record id="crm_checklist_3" model="crm.checklist">
+            <field name="name">Confirm to Prepare Quotation</field>
+        </record>
+
+        <!-- <record id="crm_checklist_0" model="crm.checklist">
+            <field name="name">Book Order</field>
+        </record>
+        <record id="crm_checklist_1" model="crm.checklist">
+            <field name="name">Order Verify</field>
+        </record>
+        <record id="crm_checklist_2" model="crm.checklist">
+            <field name="name">Track Order</field>
+        </record>
+        <record id="crm_checklist_3" model="crm.checklist">
+            <field name="name">Order Delivered</field>
+        </record> -->
+        <!-- <record id="crm_checklist_4" model="crm.checklist">
+            <field name="name">Order Payment</field>
+        </record> -->
+
+    </data>
+</odoo>

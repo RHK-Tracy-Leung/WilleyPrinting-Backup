@@ -1,0 +1,155 @@
+# -*- coding: utf-8 -*-
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from contextlib import ExitStack, contextmanager
+from odoo import api, fields, models, _
+from ast import literal_eval
+from odoo.addons.whatsapp.tools import phone_validation as wa_phone_validation
+from bs4 import BeautifulSoup
+import html
+from odoo.tools.misc import clean_context, formatLang
+from odoo.exceptions import ValidationError, UserError
+
+import logging
+_logger = logging.getLogger(__name__)
+
+class AccountMove(models.Model):
+    _inherit = 'account.move'
+
+    amount_discount = fields.Monetary(string="Discount", store=True, compute='_compute_amount_discount')
+    job_no = fields.Char(string="Job No", store=True, compute='_compute_job_no')
+    attention = fields.Char(string="Attention", store=True, compute='_compute_attention')
+    version_no = fields.Char(string="Version No", store=True, compute='_compute_version_no')
+    total_in_currency = fields.Monetary(string="Total in Currency", store=True, compute='_compute_amount')
+    cost_estimation = fields.Monetary(string="Cost Estimation", store=True, compute='_compute_cost_estimation')
+    
+    @contextmanager
+    def _check_balanced(self, container):
+        ''' Assert the move is fully balanced debit = credit.
+        An error is raised if it's not the case.
+        '''
+        with self._disable_recursion(container, 'check_move_validity', default=True, target=False) as disabled:
+            yield
+            if disabled:
+                return
+
+        # unbalanced_moves = self._get_unbalanced_moves(container)
+        # if unbalanced_moves:
+        #     error_msg = _("An error has occurred.")
+        #     for move_id, sum_debit, sum_credit in unbalanced_moves:
+        #         move = self.browse(move_id)
+        #         error_msg += _(
+        #             "\n\n"
+        #             "The move (%s) is not balanced.\n"
+        #             "The total of debits equals %s and the total of credits equals %s.\n"
+        #             "You might want to specify a default account on journal \"%s\" to automatically balance each move.",
+        #             move.display_name,
+        #             format_amount(self.env, sum_debit, move.company_id.currency_id),
+        #             format_amount(self.env, sum_credit, move.company_id.currency_id),
+        #             move.journal_id.name)
+        #     raise UserError(error_msg)
+
+    @api.depends(
+        'line_ids.matched_debit_ids.debit_move_id.move_id.payment_id.is_matched',
+        'line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual',
+        'line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency',
+        'line_ids.matched_credit_ids.credit_move_id.move_id.payment_id.is_matched',
+        'line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual',
+        'line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency',
+        'line_ids.balance',
+        'line_ids.currency_id',
+        'line_ids.amount_currency',
+        'line_ids.amount_residual',
+        'line_ids.amount_residual_currency',
+        'line_ids.payment_id.state',
+        'line_ids.full_reconcile_id',
+        'state',
+        'amount_discount')
+    def _compute_amount(self):
+        super()._compute_amount()
+        for move in self:
+            move.amount_untaxed = move.amount_untaxed - move.amount_discount
+            move.amount_tax = move.amount_tax - move.amount_discount
+            move.amount_total = move.amount_total - move.amount_discount
+            move.amount_residual = move.amount_residual - move.amount_discount
+            move.amount_untaxed_signed = move.amount_untaxed_signed - move.amount_discount
+            move.amount_tax_signed = move.amount_tax_signed - move.amount_discount
+            move.amount_residual_signed = move.amount_residual_signed - move.amount_discount
+            move.total_in_currency = move.amount_total
+
+    @api.depends_context('lang')
+    @api.depends(
+        'invoice_line_ids.currency_rate',
+        'invoice_line_ids.tax_base_amount',
+        'invoice_line_ids.tax_line_id',
+        'invoice_line_ids.price_total',
+        'invoice_line_ids.price_subtotal',
+        'invoice_payment_term_id',
+        'partner_id',
+        'currency_id',
+        'amount_discount'
+    )
+    def _compute_tax_totals(self):
+        super()._compute_tax_totals()
+        for move in self:
+            move.tax_totals['amount_total'] = move.tax_totals['amount_total'] - move.amount_discount
+            move.tax_totals['amount_untaxed'] = move.tax_totals['amount_untaxed'] - move.amount_discount
+            move.tax_totals['formatted_amount_total'] = formatLang(self.env, move.tax_totals['amount_total'], currency_obj=move.currency_id)
+            move.tax_totals['formatted_amount_untaxed'] = formatLang(self.env, move.tax_totals['amount_untaxed'], currency_obj=move.currency_id)
+
+    @api.depends('line_ids')
+    def _compute_amount_discount(self):
+        for move in self:
+            if move.line_ids and move.line_ids[0].sale_line_ids:
+                move.amount_discount = move.line_ids[0].sale_line_ids.order_id.amount_discount
+
+    @api.depends('line_ids')
+    def _compute_job_no(self):
+        for move in self:
+            if move.line_ids and move.line_ids[0].sale_line_ids:
+                move.job_no = move.line_ids[0].sale_line_ids.order_id.job_no
+
+    @api.depends('line_ids')
+    def _compute_attention(self):
+        for move in self:
+            if move.line_ids and move.line_ids[0].sale_line_ids:
+                move.attention = move.line_ids[0].sale_line_ids.order_id.attention
+
+    @api.depends('line_ids')
+    def _compute_version_no(self):
+        for move in self:
+            if move.line_ids and move.line_ids[0].sale_line_ids:
+                move.version_no = move.line_ids[0].sale_line_ids.order_id.version_no
+
+    @api.depends('line_ids')
+    def _compute_cost_estimation(self):
+        for move in self:
+            if move.line_ids and move.line_ids[0].sale_line_ids:
+                move.cost_estimation = move.line_ids[0].sale_line_ids.order_id.cost_estimation
+
+class AccountMoveLine(models.Model):
+    _inherit = 'account.move.line'
+
+    def _compute_account_id(self):
+        super()._compute_account_id()
+        for line in self:
+            if not line.account_id:
+                line.account_id = 48
+    
+    @api.constrains('account_id', 'display_type')
+    def _check_payable_receivable(self):
+        for line in self:
+            _logger.info('------------line.account_id: %s', line.account_id)
+            account_type = line.account_id.account_type
+            if line.move_id.is_sale_document(include_receipts=True):
+                if line.display_type == 'product' and account_type == 'asset_receivable':
+                    line.account_id = 48
+                    account_type = line.account_id.account_type
+                if (line.display_type == 'payment_term') ^ (account_type == 'asset_receivable'):
+                    _logger.info('------------line.display_type: %s', line.display_type)
+                    # raise UserError(_("Any journal item on a receivable account must have a due date and vice versa."))
+            if line.move_id.is_purchase_document(include_receipts=True):
+                if (line.display_type == 'payment_term') ^ (account_type == 'liability_payable'):
+                    raise UserError(_("Any journal item on a payable account must have a due date and vice versa."))
+
+

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="sale_compare_report_action" model="ir.actions.act_window">
+        <field name="name">Sales order report</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">sale.compare.report</field>
+        <field name="view_mode">tree</field>
+        <field name="help" type="html">
+            <tree class="o_sale_order"
+                  string="Sale Compare Report"
+                  sample="1">
+                <field name="order_month" readonly="1"/>
+                <field name="amount_total" readonly="1"/>
+                <field name="cost" readonly="1"/>
+                <field name="profit" readonly="1"/>
+                <field name="profits" readonly="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="sale_invoice_compare_report_action" model="ir.actions.act_window">
+        <field name="name">Payment report</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">sale.invoice.compare.report</field>
+        <field name="view_mode">tree</field>
+        <field name="help" type="html">
+            <tree class="o_sale_order"
+                  string="Sale Invoice Compare Report"
+                  sample="1">
+                <field name="order_month" readonly="1"/>
+                <field name="amount_total" readonly="1"/>
+                <field name="invoiced_amount" readonly="1"/>
+                <field name="not_invoiced_amount" readonly="1"/>
+            </tree>
+        </field>
+    </record>
+
+
+</odoo>
