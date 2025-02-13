@@ -1,0 +1,49 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* projects_from_leads
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 17.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2024-06-15 09:28+0000\n"
+"PO-Revision-Date: 2024-06-15 09:28+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: projects_from_leads
+#: model_terms:ir.ui.view,arch_db:projects_from_leads.view_project_from_lead_button
+msgid ""
+"<span class=\"o_stat_text\" invisible=\"project_count &gt; 1\"> Project</span>\n"
+"                        <span class=\"o_stat_text\" invisible=\"project_count == 1\"> Projects</span>"
+msgstr ""
+"<span class=\"o_stat_text\" invisible=\"project_count &gt; 1\"> Proyecto</span>\n"
+"                        <span class=\"o_stat_text\" invisible=\"project_count == 1\"> Proyectos</span>"
+
+#. module: projects_from_leads
+#: model_terms:ir.ui.view,arch_db:projects_from_leads.view_project_from_lead_button
+msgid "Create project"
+msgstr "Crear proyecto"
+
+#. module: projects_from_leads
+#: model:ir.model,name:projects_from_leads.model_crm_lead
+msgid "Lead/Opportunity"
+msgstr "Lead/oportunidad"
+
+#. module: projects_from_leads
+#. odoo-python
+#: code:addons/custom/odoo/projects_from_leads/models/crm_lead.py:0
+#: code:addons/projects_from_leads/models/crm_lead.py:0
+#: model:ir.model.fields,field_description:projects_from_leads.field_crm_lead__project_ids
+#, python-format
+msgid "Projects"
+msgstr "Proyectos"
+
+#. module: projects_from_leads
+#: model:ir.model.fields,field_description:projects_from_leads.field_crm_lead__project_count
+msgid "Projects count"
+msgstr "Cantidad de proyectos"

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="sale_compare_report_root"
+              name="Sales Analysis Reports"
+              sequence="1"/>
+
+<!--     <menuitem
+            id="sale_compare_report_menu"
+            name="Sales order report"
+            parent="sale_compare_report_root"
+            action="sale_compare_report_action"
+            sequence="1"/> -->
+
+
+    <menuitem
+            id="sale_invoice_compare_report_menu"
+            name="Payment report"
+            parent="sale_compare_report_root"
+            action="sale_invoice_compare_report_action"
+            sequence="2"/>
+</odoo>
