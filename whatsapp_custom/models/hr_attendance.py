@@ -47,6 +47,7 @@ class HrAttendance(models.Model):
     @api.depends('employee_id')
     def _compute_hour_from(self):
         for rec in self:
+            rec.hour_from = 0.0
             if rec.employee_id and rec.check_in:
                 contract = self.env["hr.contract"].search(['&', ("state", "=", 'open'), ("employee_id", "=", rec.employee_id.id)], limit=1)
                 if contract and contract.resource_calendar_id:
