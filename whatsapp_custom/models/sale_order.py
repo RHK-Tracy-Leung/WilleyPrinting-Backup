@@ -9,6 +9,9 @@ import html
 from odoo.tools.misc import clean_context, formatLang
 from odoo.exceptions import UserError
 
+import logging
+_logger = logging.getLogger(__name__)
+
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
     sync_to_project = fields.Boolean('Sync To Project', default=True)
@@ -20,10 +23,18 @@ class SaleOrder(models.Model):
     version_no = fields.Char(string="Version No", store=True)
     cost_estimation = fields.Monetary(string="Cost Estimation", store=True, readonly=True, compute='_compute_cost_estimation')
     cost_estimates_line_ids = fields.One2many('cost.estimates.line', 'order_id', string='Cost Estimates Lines')
+    amount_total = fields.Monetary(string="Total", store=True, compute='_compute_amounts', tracking=4)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        orders = super().create(vals_list)
+        for order in orders:
+            _logger.info('********amount_total: %s', order.amount_untaxed + order.amount_tax - order.amount_discount)
+            order.amount_total = order.amount_untaxed + order.amount_tax - order.amount_discount
+        return orders
 
     @api.depends('cost_estimates_line_ids')
     def _compute_cost_estimation(self):
-        super()._compute_amounts()
         for order in self:
             cost_estimation = 0.0
             if order.cost_estimates_line_ids:
@@ -103,10 +114,27 @@ class SaleOrder(models.Model):
     
     @api.depends('order_line.price_subtotal', 'order_line.price_tax', 'order_line.price_total', 'amount_discount')
     def _compute_amounts(self):
-        super()._compute_amounts()
+        """Compute the total amounts of the SO."""
         for order in self:
-            if order.amount_discount > 0:
-                order.amount_total = order.amount_total - order.amount_discount
+            order_lines = order.order_line.filtered(lambda x: not x.display_type)
+
+            if order.company_id.tax_calculation_rounding_method == 'round_globally':
+                tax_results = self.env['account.tax']._compute_taxes([
+                    line._convert_to_tax_base_line_dict()
+                    for line in order_lines
+                ])
+                totals = tax_results['totals']
+                amount_untaxed = totals.get(order.currency_id, {}).get('amount_untaxed', 0.0)
+                amount_tax = totals.get(order.currency_id, {}).get('amount_tax', 0.0)
+            else:
+                amount_untaxed = sum(order_lines.mapped('price_subtotal'))
+                amount_tax = sum(order_lines.mapped('price_tax'))
+
+            order.amount_untaxed = amount_untaxed
+            order.amount_tax = amount_tax
+            _logger.info('---------amount_total: %s', order.amount_untaxed + order.amount_tax - order.amount_discount)
+            order.amount_total = order.amount_untaxed + order.amount_tax - order.amount_discount
+
 
     @api.depends_context('lang')
     @api.depends('order_line.tax_id', 'order_line.price_unit', 'amount_total', 'amount_untaxed', 'currency_id', 'amount_discount')
