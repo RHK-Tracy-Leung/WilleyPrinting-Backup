@@ -92,8 +92,9 @@ class AccountMove(models.Model):
     def _compute_tax_totals(self):
         super()._compute_tax_totals()
         for move in self:
-            move.tax_totals['amount_total'] = move.tax_totals['amount_total'] - move.amount_discount
-            move.tax_totals['amount_untaxed'] = move.tax_totals['amount_untaxed'] - move.amount_discount
+            if move.amount_discount is not False:
+                move.tax_totals['amount_total'] = move.tax_totals['amount_total'] - move.amount_discount
+                move.tax_totals['amount_untaxed'] = move.tax_totals['amount_untaxed'] - move.amount_discount
             move.tax_totals['formatted_amount_total'] = formatLang(self.env, move.tax_totals['amount_total'], currency_obj=move.currency_id)
             move.tax_totals['formatted_amount_untaxed'] = formatLang(self.env, move.tax_totals['amount_untaxed'], currency_obj=move.currency_id)
 
