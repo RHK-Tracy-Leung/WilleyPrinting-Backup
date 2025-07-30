@@ -18,12 +18,20 @@ class SaleOrder(models.Model):
     amount_discount = fields.Monetary(string="Discount", store=True)
     invoice_date = fields.Datetime(
         string="Invoice Date", compute='_get_invoice_date', store=True)
+    quotation_date = fields.Datetime(
+        string="Quotation Date", store=True,
+        default=fields.Datetime.now)
     job_no = fields.Char(string="Job No", store=True)
     attention = fields.Char(string="Attention", store=True)
     version_no = fields.Char(string="Version No", store=True)
     cost_estimation = fields.Monetary(string="Cost Estimation", store=True, readonly=True, compute='_compute_cost_estimation')
     cost_estimates_line_ids = fields.One2many('cost.estimates.line', 'order_id', string='Cost Estimates Lines')
     amount_total = fields.Monetary(string="Total", store=True, compute='_compute_amounts', tracking=4)
+
+    def action_confirm(self):
+        super().action_confirm()
+        if self.quotation_date:
+            self.date_order = self.quotation_date
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -135,7 +143,6 @@ class SaleOrder(models.Model):
             _logger.info('---------amount_total: %s', order.amount_untaxed + order.amount_tax - order.amount_discount)
             order.amount_total = order.amount_untaxed + order.amount_tax - order.amount_discount
 
-
     @api.depends_context('lang')
     @api.depends('order_line.tax_id', 'order_line.price_unit', 'amount_total', 'amount_untaxed', 'currency_id', 'amount_discount')
     def _compute_tax_totals(self):
@@ -162,6 +169,8 @@ class CostEstimatesLine(models.Model):
     currency_id = fields.Many2one(comodel_name='res.currency', compute='_compute_currency_id')
 
     supplier = fields.Char(string="Supplier", store=True)
+
+    supplier_id = fields.Many2one(comodel_name='res.partner', string="Supplier", store=True)
 
     cost_estimation_description = fields.Char(string="Cost Estimation Description", store=True)
 
