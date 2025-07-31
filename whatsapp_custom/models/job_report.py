@@ -135,7 +135,23 @@ class JobReport(models.Model):
 
     @property
     def _table_query(self):
-        return self._query()
+        allowed_company_ids = self.env.context.get('allowed_company_ids')
+        company_filter = "1=1"
+        if allowed_company_ids:
+            company_filter = f"s.company_id IN ({','.join(map(str, allowed_company_ids))})"
+        original_where_clause = self._where_sale()
+        final_where_clause = f"{original_where_clause} AND {company_filter}"
+        with_ = self._with_sale()
+        group_by_clause = self._group_by_sale()
+
+        return f"""
+            {"WITH" + with_ + "(" if with_ else ""}
+            SELECT {self._select_sale()}
+            FROM {self._from_sale()}
+            WHERE {final_where_clause}
+            GROUP BY {group_by_clause}
+            {")" if with_ else ""}
+        """
 
     @api.model
     def web_search_read(self, domain, specification, offset=0, limit=None, order=None, count_limit=None):
