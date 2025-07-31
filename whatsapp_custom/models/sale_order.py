@@ -156,8 +156,9 @@ class SaleOrder(models.Model):
     @api.depends('invoice_ids')
     def _get_invoice_date(self):
         for order in self:
-            if order.invoice_ids and len(order.invoice_ids) > 0:
-                order.invoice_date = order.invoice_ids.sorted(key='invoice_date', reverse=True)[0].invoice_date
+            valid_invoices = order.invoice_ids.filtered(lambda inv: inv.invoice_date)
+            if valid_invoices:
+                order.invoice_date = valid_invoices.sorted(key='invoice_date', reverse=True)[0].invoice_date
             else:
                 order.invoice_date = None
 
