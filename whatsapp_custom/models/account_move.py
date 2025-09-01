@@ -353,7 +353,7 @@ class AccountMoveLine(models.Model):
                 amount_total = line.move_id.line_ids[0].sale_line_ids.order_id.amount_total
             if line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount:
                 amount_discount = line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount
-            if line.account_type == 'asset_receivable' and line.debit + amount_discount == amount_total:
+            if amount_discount > 0 and line.account_type == 'asset_receivable' and line.debit + amount_discount == amount_total:
                 line.debit = amount_total + amount_discount
                 line.credit = amount_total + amount_discount
         return result
