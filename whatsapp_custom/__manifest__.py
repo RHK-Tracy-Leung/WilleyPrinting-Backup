@@ -61,6 +61,12 @@
             'file': 'models/account_move.py',
         },
         {
+            'model': 'account.move.line',
+            'custom': True,
+            'inherit': 'account.move.line',
+            'file': 'models/account_move.py',
+        },
+        {
             'model': 'sale.compare.report',
             'custom': False,
             'file': 'models/sale_compare_report.py',
