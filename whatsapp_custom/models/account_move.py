@@ -174,7 +174,7 @@ class AccountMoveLine(models.Model):
                 line.balance = 0
 
     def write(self, vals):
-        _logger.info('------------line.write.....: %s', line.id)
+        _logger.info('------------line.write.....: %s', self.id)
         if not vals:
             return True
         protected_fields = self._get_lock_date_protected_fields()
