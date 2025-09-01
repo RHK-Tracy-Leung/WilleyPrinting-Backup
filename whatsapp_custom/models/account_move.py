@@ -71,10 +71,10 @@ class AccountMove(models.Model):
             move.amount_untaxed = move.amount_untaxed - move.amount_discount
             move.amount_tax = move.amount_tax - move.amount_discount
             move.amount_total = move.amount_total - move.amount_discount
-            move.amount_residual = move.amount_residual - move.amount_discount
+            # move.amount_residual = move.amount_residual - move.amount_discount
             move.amount_untaxed_signed = move.amount_untaxed_signed - move.amount_discount
             move.amount_tax_signed = move.amount_tax_signed - move.amount_discount
-            move.amount_residual_signed = move.amount_residual_signed - move.amount_discount
+            # move.amount_residual_signed = move.amount_residual_signed - move.amount_discount
             move.total_in_currency = move.amount_total
 
     @api.depends_context('lang')
@@ -103,7 +103,7 @@ class AccountMove(models.Model):
         for move in self:
             if move.line_ids and move.line_ids[0].sale_line_ids:
                 _logger.info('------------_compute_amount_discount: %s', move.line_ids[0].sale_line_ids.order_id.amount_discount)
-                move.amount_discount = 0
+                move.amount_discount = move.line_ids[0].sale_line_ids.order_id.amount_discount
 
     @api.depends('line_ids')
     def _compute_job_no(self):
