@@ -103,7 +103,7 @@ class AccountMove(models.Model):
         for move in self:
             if move.line_ids and move.line_ids[0].sale_line_ids:
                 _logger.info('------------_compute_amount_discount: %s', move.line_ids[0].sale_line_ids.order_id.amount_discount)
-                move.amount_discount = move.line_ids[0].sale_line_ids.order_id.amount_discount
+                move.amount_discount = 0
 
     @api.depends('line_ids')
     def _compute_job_no(self):
