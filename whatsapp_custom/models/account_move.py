@@ -153,4 +153,24 @@ class AccountMoveLine(models.Model):
                 if (line.display_type == 'payment_term') ^ (account_type == 'liability_payable'):
                     raise UserError(_("Any journal item on a payable account must have a due date and vice versa."))
 
+    @api.depends('move_id')
+    def _compute_balance(self):
+        for line in self:
+            _logger.info('------------line.id.....: %s', line.id)
+            if line.display_type in ('line_section', 'line_note'):
+                line.balance = False
+            elif not line.move_id.is_invoice(include_receipts=True):
+                # Only act as a default value when none of balance/debit/credit is specified
+                # balance is always the written field because of `_sanitize_vals`.
+                # Virtual record holds just the differences coming from the onchange
+                # so we need to recover balance of stored lines to calculate correctly the
+                # new line balance.
+                active_line_ids = [lid for lid in self.env.context.get('line_ids', []) if isinstance(lid, int)]
+                existing_lines = self.env['account.move.line'].browse(active_line_ids)
+                outdated_lines = line.move_id.line_ids._origin
+                new_lines = line.move_id.line_ids - line
+                line.balance = -sum((existing_lines - outdated_lines + new_lines).mapped('balance'))
+            else:
+                line.balance = 0
+
 
