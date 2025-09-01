@@ -156,7 +156,7 @@ class AccountMoveLine(models.Model):
     @api.depends('move_id')
     def _compute_balance(self):
         for line in self:
-            _logger.info('------------line.id.....: %s', line.id)
+            _logger.info('-----_compute_balance-------line.id.....: %s', line.id)
             if line.display_type in ('line_section', 'line_note'):
                 line.balance = False
             elif not line.move_id.is_invoice(include_receipts=True):
