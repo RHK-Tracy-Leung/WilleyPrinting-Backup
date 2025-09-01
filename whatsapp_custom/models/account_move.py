@@ -102,6 +102,7 @@ class AccountMove(models.Model):
     def _compute_amount_discount(self):
         for move in self:
             if move.line_ids and move.line_ids[0].sale_line_ids:
+                _logger.info('------------_compute_amount_discount: %s', move.line_ids[0].sale_line_ids.order_id.amount_discount)
                 move.amount_discount = move.line_ids[0].sale_line_ids.order_id.amount_discount
 
     @api.depends('line_ids')
