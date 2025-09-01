@@ -245,18 +245,17 @@ class AccountMoveLine(models.Model):
         lines.move_id._synchronize_business_models(['line_ids'])
         lines._check_constrains_account_id_journal_id()
         for line in lines:
-            _logger.info('------------line.create.id.....: %s', line.id)
-            _logger.info('------------line.create.debit.....: %s', line.debit)
-            _logger.info('------------line.create.amount_discount.....: %s', line.debit + line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount)
-            _logger.info('------------line.create.amount_total.....: %s', line.move_id.line_ids[0].sale_line_ids.order_id.amount_total)
-            _logger.info('------------line.create.equal.....: %s', line.move_id.line_ids[0].sale_line_ids.order_id.amount_total + line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount)
-            if line.account_type == 'asset_receivable' and line.debit + line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount == line.move_id.line_ids[0].sale_line_ids.order_id.amount_total:
-                line.debit = line.move_id.line_ids[0].sale_line_ids.order_id.amount_total + line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount
-                line.credit = line.move_id.line_ids[0].sale_line_ids.order_id.amount_total + line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount
-                line.write({'debit': line.move_id.line_ids[0].sale_line_ids.order_id.amount_total + line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount})
-                line.write({'credit': line.move_id.line_ids[0].sale_line_ids.order_id.amount_total + line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount})
-                _logger.info('------------line.debit.....: %s', line.debit)
-                _logger.info('------------line.credit.....: %s', line.credit)
+            amount_total = 0.0
+            amount_discount = 0.0
+            if line.move_id.line_ids[0].sale_line_ids.order_id.amount_total:
+                amount_total = line.move_id.line_ids[0].sale_line_ids.order_id.amount_total
+            if line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount:
+                amount_discount = line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount
+            if line.account_type == 'asset_receivable' and line.debit + amount_discount == amount_total:
+                line.debit = amount_total + amount_discount
+                line.credit = amount_total + amount_discount
+                line.write({'debit': amount_total + amount_discount})
+                line.write({'credit': amount_total + amount_discount})
         return lines
     
     def write(self, vals):
