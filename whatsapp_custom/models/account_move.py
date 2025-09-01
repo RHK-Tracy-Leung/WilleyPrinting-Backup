@@ -247,8 +247,8 @@ class AccountMoveLine(models.Model):
         for line in lines:
             _logger.info('------------line.create.id.....: %s', line.id)
             _logger.info('------------line.create.debit.....: %s', line.debit)
-            _logger.info('------------line.create.amount_total.....: %s', line.sale_line_ids.order_id.amount_total)
-            _logger.info('------------line.create.amount_discount.....: %s', line.sale_line_ids.order_id.amount_discount)
+            _logger.info('------------line.create.amount_total.....: %s', line.move_id.line_ids[0].sale_line_ids.order_id.amount_total)
+            _logger.info('------------line.create.amount_discount.....: %s', line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount)
             if line.account_type == 'asset_receivable' and line.debit + line.sale_line_ids.order_id.amount_discount * 2 == line.sale_line_ids.order_id.amount_total:
                 line.debit = line.sale_line_ids.order_id.amount_total
                 line.credit = line.sale_line_ids.order_id.amount_total
