@@ -253,6 +253,8 @@ class AccountMoveLine(models.Model):
             if line.account_type == 'asset_receivable' and line.debit + line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount == line.move_id.line_ids[0].sale_line_ids.order_id.amount_total:
                 line.debit = line.move_id.line_ids[0].sale_line_ids.order_id.amount_total + line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount
                 line.credit = line.move_id.line_ids[0].sale_line_ids.order_id.amount_total + line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount
+                _logger.info('------------line.debit.....: %s', line.debit)
+                _logger.info('------------line.credit.....: %s', line.credit)
         return lines
     
     def write(self, vals):
