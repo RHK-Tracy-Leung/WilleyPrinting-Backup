@@ -73,7 +73,7 @@ class AccountMove(models.Model):
             move.amount_total = move.amount_total - move.amount_discount
             if move.amount_residual > 0:
                 move.amount_residual = move.amount_residual - move.amount_discount
-            else:
+            if move.amount_residual < 0:
                 move.amount_residual = -move.amount_residual - move.amount_discount
             move.amount_untaxed_signed = move.amount_untaxed_signed - move.amount_discount
             move.amount_tax_signed = move.amount_tax_signed - move.amount_discount
