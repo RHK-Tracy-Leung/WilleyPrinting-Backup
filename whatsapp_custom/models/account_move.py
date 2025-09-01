@@ -102,7 +102,6 @@ class AccountMove(models.Model):
     def _compute_amount_discount(self):
         for move in self:
             if move.line_ids and move.line_ids[0].sale_line_ids:
-                _logger.info('------------_compute_amount_discount: %s', move.line_ids[0].sale_line_ids.order_id.amount_discount)
                 move.amount_discount = move.line_ids[0].sale_line_ids.order_id.amount_discount
 
     @api.depends('line_ids')
@@ -141,14 +140,12 @@ class AccountMoveLine(models.Model):
     @api.constrains('account_id', 'display_type')
     def _check_payable_receivable(self):
         for line in self:
-            _logger.info('------------line.account_id: %s', line.account_id)
             account_type = line.account_id.account_type
             if line.move_id.is_sale_document(include_receipts=True):
                 if line.display_type == 'product' and account_type == 'asset_receivable':
                     line.account_id = 48
                     account_type = line.account_id.account_type
                 if (line.display_type == 'payment_term') ^ (account_type == 'asset_receivable'):
-                    _logger.info('------------line.display_type: %s', line.display_type)
                     # raise UserError(_("Any journal item on a receivable account must have a due date and vice versa."))
             if line.move_id.is_purchase_document(include_receipts=True):
                 if (line.display_type == 'payment_term') ^ (account_type == 'liability_payable'):
@@ -188,7 +185,6 @@ class AccountMoveLine(models.Model):
                 if line.amount_currency != amount_currency or line not in before:
                     line.amount_currency = amount_currency
                 if line.currency_id == line.company_id.currency_id:
-                    _logger.info('------------_sync_invoice.amount_currency.....: %s', amount_currency)
                     line.balance = amount_currency
 
         after = existing()
@@ -198,7 +194,6 @@ class AccountMoveLine(models.Model):
                 and (not changed('balance') or (line not in before and not line.balance))
             ):
                 balance = line.company_id.currency_id.round(line.amount_currency / line.currency_rate)
-                _logger.info('------------_sync_invoice.balance.....: %s', balance)
                 line.balance = balance
         # Since this method is called during the sync, inside of `create`/`write`, these fields
         # already have been computed and marked as so. But this method should re-trigger it since
@@ -210,9 +205,6 @@ class AccountMoveLine(models.Model):
     @api.depends('balance', 'move_id.is_storno')
     def _compute_debit_credit(self):
         for line in self:
-            _logger.info('------------line.id.....: %s', line.id)
-            _logger.info('------------line.debit.....: %s', line.debit)
-            _logger.info('------------line.balance.....: %s', line.balance)
             if not line.is_storno:
                 debit = line.balance if line.balance > 0.0 else 0.0
                 credit = -line.balance if line.balance < 0.0 else 0.0
@@ -234,6 +226,35 @@ class AccountMoveLine(models.Model):
                     line.debit = debit
                     line.credit = credit
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        moves = self.env['account.move'].browse({vals['move_id'] for vals in vals_list})
+        container = {'records': self}
+        move_container = {'records': moves}
+        with moves._check_balanced(move_container),\
+             moves._sync_dynamic_lines(move_container),\
+             self._sync_invoice(container):
+            lines = super().create([self._sanitize_vals(vals) for vals in vals_list])
+            container['records'] = lines
+
+        for line in lines:
+            if line.move_id.state == 'posted':
+                line._check_tax_lock_date()
+            if line.account_type == 'asset_receivable' and l:
+                
+
+        lines.move_id._synchronize_business_models(['line_ids'])
+        lines._check_constrains_account_id_journal_id()
+        for line in lines:
+            _logger.info('------------line.create.id.....: %s', line.id)
+            _logger.info('------------line.create.debit.....: %s', line.debit)
+            _logger.info('------------line.create.amount_total.....: %s', line.sale_line_ids.order_id.amount_total)
+            _logger.info('------------line.create.amount_discount.....: %s', line.sale_line_ids.order_id.amount_discount)
+            if line.account_type == 'asset_receivable' and line.debit + line.sale_line_ids.order_id.amount_discount * 2 == line.sale_line_ids.order_id.amount_total:
+                line.debit = line.sale_line_ids.order_id.amount_total
+                line.credit = line.sale_line_ids.order_id.amount_total
+        return lines
+    
     def write(self, vals):
         if not vals:
             return True
@@ -258,9 +279,6 @@ class AccountMoveLine(models.Model):
         line_to_write = self
         vals = self._sanitize_vals(vals)
         for line in self:
-            _logger.info('*************line.id.....: %s', line.id)
-            _logger.info('*************line.debit.....: %s', line.debit)
-            _logger.info('*************line.balance.....: %s', line.balance)
             if not any(self.env['account.move']._field_will_change(line, vals, field_name) for field_name in vals):
                 line_to_write -= line
                 continue
