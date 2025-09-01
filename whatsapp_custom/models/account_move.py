@@ -217,20 +217,20 @@ class AccountMoveLine(models.Model):
                 debit = line.balance if line.balance > 0.0 else 0.0
                 credit = -line.balance if line.balance < 0.0 else 0.0
                 if line.asset_receivable == 'asset_receivable':
-                    if line.debit < debit: 
+                    if line.debit < debit:
                         line.debit = debit
                         line.credit = credit
-                else：
+                else:
                     line.debit = debit
                     line.credit = credit
             else:
                 line.debit = line.balance if line.balance < 0.0 else 0.0
                 line.credit = -line.balance if line.balance > 0.0 else 0.0
                 if line.asset_receivable == 'asset_receivable':
-                    if line.debit < debit: 
+                    if line.debit < debit:
                         line.debit = debit
                         line.credit = credit
-                else：
+                else:
                     line.debit = debit
                     line.credit = credit
 
