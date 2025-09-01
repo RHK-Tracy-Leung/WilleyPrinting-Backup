@@ -216,7 +216,7 @@ class AccountMoveLine(models.Model):
             if not line.is_storno:
                 debit = line.balance if line.balance > 0.0 else 0.0
                 credit = -line.balance if line.balance < 0.0 else 0.0
-                if line.asset_receivable == 'asset_receivable':
+                if line.account_type == 'asset_receivable':
                     if line.debit < debit:
                         line.debit = debit
                         line.credit = credit
@@ -226,7 +226,7 @@ class AccountMoveLine(models.Model):
             else:
                 line.debit = line.balance if line.balance < 0.0 else 0.0
                 line.credit = -line.balance if line.balance > 0.0 else 0.0
-                if line.asset_receivable == 'asset_receivable':
+                if line.account_type == 'asset_receivable':
                     if line.debit < debit:
                         line.debit = debit
                         line.credit = credit
