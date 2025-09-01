@@ -241,8 +241,6 @@ class AccountMoveLine(models.Model):
         for line in lines:
             if line.move_id.state == 'posted':
                 line._check_tax_lock_date()
-            if line.account_type == 'asset_receivable' and l:
-                
 
         lines.move_id._synchronize_business_models(['line_ids'])
         lines._check_constrains_account_id_journal_id()
