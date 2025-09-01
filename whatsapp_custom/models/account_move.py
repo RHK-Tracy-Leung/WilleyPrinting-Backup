@@ -71,6 +71,7 @@ class AccountMove(models.Model):
             move.amount_untaxed = move.amount_untaxed - move.amount_discount
             move.amount_tax = move.amount_tax - move.amount_discount
             move.amount_total = move.amount_total - move.amount_discount
+            move.amount_residual = move.amount_residual - move.amount_discount
             move.amount_untaxed_signed = move.amount_untaxed_signed - move.amount_discount
             move.amount_tax_signed = move.amount_tax_signed - move.amount_discount
             move.total_in_currency = move.amount_total
