@@ -216,13 +216,13 @@ class AccountMoveLine(models.Model):
             if not line.is_storno:
                 debit = line.balance if line.balance > 0.0 else 0.0
                 credit = -line.balance if line.balance < 0.0 else 0.0
-                if debit + line.move_id.amount_discount * 2 = line.debit:
+                if debit + line.move_id.amount_discount * 2 == line.debit:
                     line.debit = debit + line.move_id.amount_discount * 2
                     line.credit = debit + line.move_id.amount_discount * 2
             else:
                 debit = line.balance if line.balance < 0.0 else 0.0
                 credit = -line.balance if line.balance > 0.0 else 0.0
-                if debit + line.move_id.amount_discount * 2 = line.debit:
+                if debit + line.move_id.amount_discount * 2 == line.debit:
                     line.debit = debit + line.move_id.amount_discount * 2
                     line.credit = debit + line.move_id.amount_discount * 2
 
