@@ -146,9 +146,9 @@ class AccountMoveLine(models.Model):
                     line.account_id = 48
                     account_type = line.account_id.account_type
                 if (line.display_type == 'payment_term') ^ (account_type == 'asset_receivable'):
+                    _logger.info('------------line.display_type: %s', line.display_type)
                     # raise UserError(_("Any journal item on a receivable account must have a due date and vice versa."))
             if line.move_id.is_purchase_document(include_receipts=True):
-                _logger.info('------------line.display_type: %s', line.display_type)
                 if (line.display_type == 'payment_term') ^ (account_type == 'liability_payable'):
                     raise UserError(_("Any journal item on a payable account must have a due date and vice versa."))
 
