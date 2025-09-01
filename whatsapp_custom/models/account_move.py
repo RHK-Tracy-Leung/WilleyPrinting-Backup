@@ -179,6 +179,7 @@ class AccountMoveLine(models.Model):
         for line in self:
             _logger.info('------------line.id.....: %s', line.id)
             _logger.info('------------line.debit.....: %s', line.debit)
+            _logger.info('------------line.balance.....: %s', line.balance)
             if not line.is_storno:
                 line.debit = line.balance if line.balance > 0.0 else 0.0
                 line.credit = -line.balance if line.balance < 0.0 else 0.0
@@ -212,6 +213,7 @@ class AccountMoveLine(models.Model):
         for line in self:
             _logger.info('*************line.id.....: %s', line.id)
             _logger.info('*************line.debit.....: %s', line.debit)
+            _logger.info('*************line.balance.....: %s', line.balance)
             if not any(self.env['account.move']._field_will_change(line, vals, field_name) for field_name in vals):
                 line_to_write -= line
                 continue
