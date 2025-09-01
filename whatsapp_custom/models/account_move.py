@@ -214,11 +214,25 @@ class AccountMoveLine(models.Model):
             _logger.info('------------line.debit.....: %s', line.debit)
             _logger.info('------------line.balance.....: %s', line.balance)
             if not line.is_storno:
-                line.debit = line.balance if line.balance > 0.0 else 0.0
-                line.credit = -line.balance if line.balance < 0.0 else 0.0
+                debit = line.balance if line.balance > 0.0 else 0.0
+                credit = -line.balance if line.balance < 0.0 else 0.0
+                if line.asset_receivable == 'asset_receivable':
+                    if line.debit < debit: 
+                        line.debit = debit
+                        line.credit = credit
+                else：
+                    line.debit = debit
+                    line.credit = credit
             else:
                 line.debit = line.balance if line.balance < 0.0 else 0.0
                 line.credit = -line.balance if line.balance > 0.0 else 0.0
+                if line.asset_receivable == 'asset_receivable':
+                    if line.debit < debit: 
+                        line.debit = debit
+                        line.credit = credit
+                else：
+                    line.debit = debit
+                    line.credit = credit
 
     def write(self, vals):
         if not vals:
