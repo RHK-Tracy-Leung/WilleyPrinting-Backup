@@ -406,7 +406,7 @@ class AccountMoveLine(models.Model):
                                 tracking_value_ids=tracking_value_ids
                             )
 
-        # for line in self:
+        for line in self:
             amount_total = 0.0
             amount_discount = 0.0
             if line.move_id.line_ids[0].sale_line_ids.order_id.amount_total:
