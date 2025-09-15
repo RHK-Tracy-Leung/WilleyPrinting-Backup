@@ -182,7 +182,7 @@ class AccountMove(models.Model):
                     'move_id': move.id,
                     'account_id': 15945,
                     'name': 'Sales Discount',
-                    'debit': 100,
+                    'debit': move.amount_discount,
                     'credit': 0
                 }])
         return moves
