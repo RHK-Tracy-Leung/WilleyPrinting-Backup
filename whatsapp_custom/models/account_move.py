@@ -314,7 +314,7 @@ class AccountMoveLine(models.Model):
                 line.debit = amount_total + amount_discount
                 line.credit = amount_total + amount_discount
                 line.write({'debit': amount_total + amount_discount})
-                line.write({'credit': amount_total + amount_discountl})
+                line.write({'credit': amount_total + amount_discount})
         return lines
     
     def write(self, vals):
