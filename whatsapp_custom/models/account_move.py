@@ -176,15 +176,15 @@ class AccountMove(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         moves = super().create(vals_list)
-        # for move in moves:
-        #     if move.amount_discount > 0:
-        #         self.env['account.move.line'].create([{
-        #             'move_id': move.id,
-        #             'account_id': 15945,
-        #             'name': 'Sales Discount',
-        #             'debit': move.amount_discount,
-        #             'credit': 0
-        #         }])
+        for move in moves:
+            if move.amount_discount > 0:
+                self.env['account.move.line'].create([{
+                    'move_id': move.id,
+                    'account_id': 15945,
+                    'name': 'Sales Discount',
+                    'debit': move.amount_discount,
+                    'credit': 0
+                }])
         return moves
 
 class AccountMoveLine(models.Model):
