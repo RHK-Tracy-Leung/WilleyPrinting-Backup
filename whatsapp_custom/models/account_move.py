@@ -311,10 +311,14 @@ class AccountMoveLine(models.Model):
             if line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount:
                 amount_discount = line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount
             if line.account_type == 'asset_receivable' and line.debit + amount_discount == amount_total:
-                line.debit = amount_total + amount_discount
-                line.credit = amount_total + amount_discount
-                line.write({'debit': amount_total + amount_discount})
-                line.write({'credit': amount_total + amount_discount})
+                # line.debit = amount_total + amount_discount
+                # line.credit = amount_total + amount_discount
+                # line.write({'debit': amount_total + amount_discount})
+                # line.write({'credit': amount_total + amount_discount})
+                line.debit = amount_total
+                line.credit = amount_total
+                line.write({'debit': amount_total})
+                line.write({'credit': amount_total})
         return lines
     
     def write(self, vals):
@@ -414,8 +418,10 @@ class AccountMoveLine(models.Model):
             if line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount:
                 amount_discount = line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount
             if amount_discount > 0 and line.account_type == 'asset_receivable' and line.debit + amount_discount == amount_total:
-                line.debit = amount_total + amount_discount
-                line.credit = amount_total + amount_discount
+                # line.debit = amount_total + amount_discount
+                # line.credit = amount_total + amount_discount
+                line.debit = amount_total
+                line.credit = amount_total
         return result
 
 
