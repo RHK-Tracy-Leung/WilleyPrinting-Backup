@@ -23,48 +23,48 @@ class AccountMove(models.Model):
     total_in_currency = fields.Monetary(string="Total in Currency", store=True, compute='_compute_amount')
     cost_estimation = fields.Monetary(string="Cost Estimation", store=True, compute='_compute_cost_estimation')
 
-    @api.depends('move_type', 'line_ids.amount_residual')
-    def _compute_payments_widget_reconciled_info(self):
-        for move in self:
-            payments_widget_vals = {'title': _('Less Payment'), 'outstanding': False, 'content': []}
+    # @api.depends('move_type', 'line_ids.amount_residual')
+    # def _compute_payments_widget_reconciled_info(self):
+    #     for move in self:
+    #         payments_widget_vals = {'title': _('Less Payment'), 'outstanding': False, 'content': []}
 
-            if move.state == 'posted' and move.is_invoice(include_receipts=True):
-                reconciled_vals = []
-                reconciled_partials = move.sudo()._get_all_reconciled_invoice_partials()
-                for reconciled_partial in reconciled_partials:
-                    counterpart_line = reconciled_partial['aml']
-                    if counterpart_line.move_id.ref:
-                        reconciliation_ref = '%s (%s)' % (counterpart_line.move_id.name, counterpart_line.move_id.ref)
-                    else:
-                        reconciliation_ref = counterpart_line.move_id.name
-                    if counterpart_line.amount_currency and counterpart_line.currency_id != counterpart_line.company_id.currency_id:
-                        foreign_currency = counterpart_line.currency_id
-                    else:
-                        foreign_currency = False
+    #         if move.state == 'posted' and move.is_invoice(include_receipts=True):
+    #             reconciled_vals = []
+    #             reconciled_partials = move.sudo()._get_all_reconciled_invoice_partials()
+    #             for reconciled_partial in reconciled_partials:
+    #                 counterpart_line = reconciled_partial['aml']
+    #                 if counterpart_line.move_id.ref:
+    #                     reconciliation_ref = '%s (%s)' % (counterpart_line.move_id.name, counterpart_line.move_id.ref)
+    #                 else:
+    #                     reconciliation_ref = counterpart_line.move_id.name
+    #                 if counterpart_line.amount_currency and counterpart_line.currency_id != counterpart_line.company_id.currency_id:
+    #                     foreign_currency = counterpart_line.currency_id
+    #                 else:
+    #                     foreign_currency = False
 
-                    reconciled_vals.append({
-                        'name': counterpart_line.name,
-                        'journal_name': counterpart_line.journal_id.name,
-                        'company_name': counterpart_line.journal_id.company_id.name if counterpart_line.journal_id.company_id != move.company_id else False,
-                        'amount': reconciled_partial['amount'] - move.amount_discount,
-                        'currency_id': move.company_id.currency_id.id if reconciled_partial['is_exchange'] else reconciled_partial['currency'].id,
-                        'date': counterpart_line.date,
-                        'partial_id': reconciled_partial['partial_id'],
-                        'account_payment_id': counterpart_line.payment_id.id,
-                        'payment_method_name': counterpart_line.payment_id.payment_method_line_id.name,
-                        'move_id': counterpart_line.move_id.id,
-                        'ref': reconciliation_ref,
-                        # these are necessary for the views to change depending on the values
-                        'is_exchange': reconciled_partial['is_exchange'],
-                        'amount_company_currency': formatLang(self.env, abs(counterpart_line.balance), currency_obj=counterpart_line.company_id.currency_id),
-                        'amount_foreign_currency': foreign_currency and formatLang(self.env, abs(counterpart_line.amount_currency), currency_obj=foreign_currency)
-                    })
-                payments_widget_vals['content'] = reconciled_vals
+    #                 reconciled_vals.append({
+    #                     'name': counterpart_line.name,
+    #                     'journal_name': counterpart_line.journal_id.name,
+    #                     'company_name': counterpart_line.journal_id.company_id.name if counterpart_line.journal_id.company_id != move.company_id else False,
+    #                     'amount': reconciled_partial['amount'] - move.amount_discount,
+    #                     'currency_id': move.company_id.currency_id.id if reconciled_partial['is_exchange'] else reconciled_partial['currency'].id,
+    #                     'date': counterpart_line.date,
+    #                     'partial_id': reconciled_partial['partial_id'],
+    #                     'account_payment_id': counterpart_line.payment_id.id,
+    #                     'payment_method_name': counterpart_line.payment_id.payment_method_line_id.name,
+    #                     'move_id': counterpart_line.move_id.id,
+    #                     'ref': reconciliation_ref,
+    #                     # these are necessary for the views to change depending on the values
+    #                     'is_exchange': reconciled_partial['is_exchange'],
+    #                     'amount_company_currency': formatLang(self.env, abs(counterpart_line.balance), currency_obj=counterpart_line.company_id.currency_id),
+    #                     'amount_foreign_currency': foreign_currency and formatLang(self.env, abs(counterpart_line.amount_currency), currency_obj=foreign_currency)
+    #                 })
+    #             payments_widget_vals['content'] = reconciled_vals
 
-            if payments_widget_vals['content']:
-                move.invoice_payments_widget = payments_widget_vals
-            else:
-                move.invoice_payments_widget = False
+    #         if payments_widget_vals['content']:
+    #             move.invoice_payments_widget = payments_widget_vals
+    #         else:
+    #             move.invoice_payments_widget = False
     
     @contextmanager
     def _check_balanced(self, container):
@@ -92,56 +92,56 @@ class AccountMove(models.Model):
         #             move.journal_id.name)
         #     raise UserError(error_msg)
 
-    @api.depends(
-        'line_ids.matched_debit_ids.debit_move_id.move_id.payment_id.is_matched',
-        'line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual',
-        'line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency',
-        'line_ids.matched_credit_ids.credit_move_id.move_id.payment_id.is_matched',
-        'line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual',
-        'line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency',
-        'line_ids.balance',
-        'line_ids.currency_id',
-        'line_ids.amount_currency',
-        'line_ids.amount_residual',
-        'line_ids.amount_residual_currency',
-        'line_ids.payment_id.state',
-        'line_ids.full_reconcile_id',
-        'state',
-        'amount_discount')
-    def _compute_amount(self):
-        super()._compute_amount()
-        for move in self:
-            move.amount_untaxed = move.amount_untaxed - move.amount_discount
-            move.amount_tax = move.amount_tax - move.amount_discount
-            move.amount_total = move.amount_total - move.amount_discount
-            if move.amount_residual > 0:
-                move.amount_residual = move.amount_residual - move.amount_discount
-            if move.amount_residual < 0:
-                move.amount_residual = -move.amount_residual - move.amount_discount
-            move.amount_untaxed_signed = move.amount_untaxed_signed - move.amount_discount
-            move.amount_tax_signed = move.amount_tax_signed - move.amount_discount
-            move.total_in_currency = move.amount_total
+    # @api.depends(
+    #     'line_ids.matched_debit_ids.debit_move_id.move_id.payment_id.is_matched',
+    #     'line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual',
+    #     'line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency',
+    #     'line_ids.matched_credit_ids.credit_move_id.move_id.payment_id.is_matched',
+    #     'line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual',
+    #     'line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency',
+    #     'line_ids.balance',
+    #     'line_ids.currency_id',
+    #     'line_ids.amount_currency',
+    #     'line_ids.amount_residual',
+    #     'line_ids.amount_residual_currency',
+    #     'line_ids.payment_id.state',
+    #     'line_ids.full_reconcile_id',
+    #     'state',
+    #     'amount_discount')
+    # def _compute_amount(self):
+    #     super()._compute_amount()
+    #     for move in self:
+    #         move.amount_untaxed = move.amount_untaxed - move.amount_discount
+    #         move.amount_tax = move.amount_tax - move.amount_discount
+    #         move.amount_total = move.amount_total - move.amount_discount
+    #         if move.amount_residual > 0:
+    #             move.amount_residual = move.amount_residual - move.amount_discount
+    #         if move.amount_residual < 0:
+    #             move.amount_residual = -move.amount_residual - move.amount_discount
+    #         move.amount_untaxed_signed = move.amount_untaxed_signed - move.amount_discount
+    #         move.amount_tax_signed = move.amount_tax_signed - move.amount_discount
+    #         move.total_in_currency = move.amount_total
 
-    @api.depends_context('lang')
-    @api.depends(
-        'invoice_line_ids.currency_rate',
-        'invoice_line_ids.tax_base_amount',
-        'invoice_line_ids.tax_line_id',
-        'invoice_line_ids.price_total',
-        'invoice_line_ids.price_subtotal',
-        'invoice_payment_term_id',
-        'partner_id',
-        'currency_id',
-        'amount_discount'
-    )
-    def _compute_tax_totals(self):
-        super()._compute_tax_totals()
-        for move in self:
-            if move.tax_totals is not False:
-                move.tax_totals['amount_total'] = move.tax_totals['amount_total'] - move.amount_discount
-                move.tax_totals['amount_untaxed'] = move.tax_totals['amount_untaxed'] - move.amount_discount
-                move.tax_totals['formatted_amount_total'] = formatLang(self.env, move.tax_totals['amount_total'], currency_obj=move.currency_id)
-                move.tax_totals['formatted_amount_untaxed'] = formatLang(self.env, move.tax_totals['amount_untaxed'], currency_obj=move.currency_id)
+    # @api.depends_context('lang')
+    # @api.depends(
+    #     'invoice_line_ids.currency_rate',
+    #     'invoice_line_ids.tax_base_amount',
+    #     'invoice_line_ids.tax_line_id',
+    #     'invoice_line_ids.price_total',
+    #     'invoice_line_ids.price_subtotal',
+    #     'invoice_payment_term_id',
+    #     'partner_id',
+    #     'currency_id',
+    #     'amount_discount'
+    # )
+    # def _compute_tax_totals(self):
+    #     super()._compute_tax_totals()
+    #     for move in self:
+    #         if move.tax_totals is not False:
+    #             move.tax_totals['amount_total'] = move.tax_totals['amount_total'] - move.amount_discount
+    #             move.tax_totals['amount_untaxed'] = move.tax_totals['amount_untaxed'] - move.amount_discount
+    #             move.tax_totals['formatted_amount_total'] = formatLang(self.env, move.tax_totals['amount_total'], currency_obj=move.currency_id)
+    #             move.tax_totals['formatted_amount_untaxed'] = formatLang(self.env, move.tax_totals['amount_untaxed'], currency_obj=move.currency_id)
 
     @api.depends('line_ids')
     def _compute_amount_discount(self):
