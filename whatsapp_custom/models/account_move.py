@@ -262,29 +262,29 @@ class AccountMoveLine(models.Model):
         self.env.add_to_compute(self._fields['credit'], container['records'])
         
 
-    @api.depends('balance', 'move_id.is_storno')
-    def _compute_debit_credit(self):
-        for line in self:
-            if not line.is_storno:
-                debit = line.balance if line.balance > 0.0 else 0.0
-                credit = -line.balance if line.balance < 0.0 else 0.0
-                if line.account_type == 'asset_receivable':
-                    if line.debit < debit:
-                        line.debit = debit
-                        line.credit = credit
-                else:
-                    line.debit = debit
-                    line.credit = credit
-            else:
-                line.debit = line.balance if line.balance < 0.0 else 0.0
-                line.credit = -line.balance if line.balance > 0.0 else 0.0
-                if line.account_type == 'asset_receivable':
-                    if line.debit < debit:
-                        line.debit = debit
-                        line.credit = credit
-                else:
-                    line.debit = debit
-                    line.credit = credit
+    # @api.depends('balance', 'move_id.is_storno')
+    # def _compute_debit_credit(self):
+    #     for line in self:
+    #         if not line.is_storno:
+    #             debit = line.balance if line.balance > 0.0 else 0.0
+    #             credit = -line.balance if line.balance < 0.0 else 0.0
+    #             if line.account_type == 'asset_receivable':
+    #                 if line.debit < debit:
+    #                     line.debit = debit
+    #                     line.credit = credit
+    #             else:
+    #                 line.debit = debit
+    #                 line.credit = credit
+    #         else:
+    #             line.debit = line.balance if line.balance < 0.0 else 0.0
+    #             line.credit = -line.balance if line.balance > 0.0 else 0.0
+    #             if line.account_type == 'asset_receivable':
+    #                 if line.debit < debit:
+    #                     line.debit = debit
+    #                     line.credit = credit
+    #             else:
+    #                 line.debit = debit
+    #                 line.credit = credit
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -303,18 +303,18 @@ class AccountMoveLine(models.Model):
 
         lines.move_id._synchronize_business_models(['line_ids'])
         lines._check_constrains_account_id_journal_id()
-        for line in lines:
-            amount_total = 0.0
-            amount_discount = 0.0
-            if line.move_id.line_ids[0].sale_line_ids.order_id.amount_total:
-                amount_total = line.move_id.line_ids[0].sale_line_ids.order_id.amount_total
-            if line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount:
-                amount_discount = line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount
-            if line.account_type == 'asset_receivable' and line.debit != amount_total:
-                line.debit = amount_total
-                line.credit = amount_total
-                line.write({'debit': amount_total})
-                line.write({'credit': amount_total})
+        # for line in lines:
+        #     amount_total = 0.0
+        #     amount_discount = 0.0
+        #     if line.move_id.line_ids[0].sale_line_ids.order_id.amount_total:
+        #         amount_total = line.move_id.line_ids[0].sale_line_ids.order_id.amount_total
+        #     if line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount:
+        #         amount_discount = line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount
+        #     if line.account_type == 'asset_receivable' and line.debit != amount_total:
+        #         line.debit = amount_total
+        #         line.credit = amount_total
+        #         line.write({'debit': amount_total})
+        #         line.write({'credit': amount_total})
         return lines
     
     def write(self, vals):
@@ -406,16 +406,16 @@ class AccountMoveLine(models.Model):
                                 tracking_value_ids=tracking_value_ids
                             )
 
-        for line in self:
-            amount_total = 0.0
-            amount_discount = 0.0
-            if line.move_id.line_ids[0].sale_line_ids.order_id.amount_total:
-                amount_total = line.move_id.line_ids[0].sale_line_ids.order_id.amount_total
-            if line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount:
-                amount_discount = line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount
-            if amount_discount > 0 and line.account_type == 'asset_receivable' and line.debit + amount_discount == amount_total:
-                line.debit = amount_total + amount_discount
-                line.credit = amount_total + amount_discount
+        # for line in self:
+        #     amount_total = 0.0
+        #     amount_discount = 0.0
+        #     if line.move_id.line_ids[0].sale_line_ids.order_id.amount_total:
+        #         amount_total = line.move_id.line_ids[0].sale_line_ids.order_id.amount_total
+        #     if line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount:
+        #         amount_discount = line.move_id.line_ids[0].sale_line_ids.order_id.amount_discount
+        #     if amount_discount > 0 and line.account_type == 'asset_receivable' and line.debit + amount_discount == amount_total:
+        #         line.debit = amount_total + amount_discount
+        #         line.credit = amount_total + amount_discount
         return result
 
 
