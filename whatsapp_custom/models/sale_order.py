@@ -27,11 +27,6 @@ class SaleOrder(models.Model):
     cost_estimation = fields.Monetary(string="Cost Estimation", store=True, readonly=True, compute='_compute_cost_estimation')
     cost_estimates_line_ids = fields.One2many('cost.estimates.line', 'order_id', string='Cost Estimates Lines')
     amount_total = fields.Monetary(string="Total", store=True, compute='_compute_amounts', tracking=4)
-    name = fields.Char(
-        string="Order Reference",
-        required=False, copy=False, readonly=False,
-        index='trigram',
-        default=lambda self: _('New'))
 
     def action_confirm(self):
         super().action_confirm()
