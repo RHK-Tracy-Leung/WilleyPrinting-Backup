@@ -37,7 +37,7 @@ class SaleOrder(models.Model):
     def create(self, vals_list):
         orders = super().create(vals_list)
         for order in orders:
-            _logger.info('********amount_total: %s', order.amount_untaxed + order.amount_tax - order.amount_discount)
+            _logger.info('********-----order: %s', order)
             order.amount_total = order.amount_untaxed + order.amount_tax - order.amount_discount
         return orders
 
