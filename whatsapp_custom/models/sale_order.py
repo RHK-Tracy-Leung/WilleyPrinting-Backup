@@ -37,7 +37,9 @@ class SaleOrder(models.Model):
     def create(self, vals_list):
         orders = super().create(vals_list)
         for order in orders:
-            _logger.info('********-----order: %s', order)
+            if not order.name:
+                seq = self.env['ir.sequence'].search([('code', '=', 'sale.order')], limit=1)
+                order.name = seq.next_by_id()
             order.amount_total = order.amount_untaxed + order.amount_tax - order.amount_discount
         return orders
 
